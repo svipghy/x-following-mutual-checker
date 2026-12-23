@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>互关管家 · 后台同步</title>
+<style>:root{color-scheme:light dark}body{font:15px/1.7 system-ui;max-width:600px;margin:6vh auto;padding:20px}section{background:#7396bb14;border:1px solid #8795a744;border-radius:18px;padding:20px;margin:16px 0}h1,h2{margin:0}h2{font-size:18px}label{display:block;margin:12px 0}input,button,select{padding:10px;font:inherit;border:1px solid #8193ae77;border-radius:9px}input{box-sizing:border-box;width:100%}button{cursor:pointer;margin:4px 4px 4px 0}#connect{background:#1765db;color:white}button:disabled{opacity:.45}small{display:block;opacity:.8}output{display:block;overflow-wrap:anywhere}</style>
+<h1>后台查互关</h1><p>仅同步你授权的一个 X 账号，无需打开列表。每轮会读取全部关注和粉丝，可能产生 X API 费用。关闭工具栏开关可暂停。</p>
+<section><h2>连接 X</h2><p>在 <a href="https://developer.x.com/" target="_blank" rel="noreferrer">X 开发者控制台</a> 配置 OAuth 2.0 公开客户端（Native App 或 Single Page App）。将下方地址完整填写为回调地址。</p>
+<label>回调地址<input id="redirect" readonly></label><label>Client ID（不是 Client Secret）<input id="client" autocomplete="off" maxlength="256"></label>
+<label>扫描间隔 <select id="interval"><option value="6">6 小时</option><option value="12" selected>12 小时</option><option value="24">24 小时</option></select></label>
+<button id="connect">只读授权并开始同步</button><button id="disconnect">断开连接</button><small>授权仅保留在当前浏览器会话，浏览器重启后请重新连接。断开不会清除本地名单。可在 X 的已连接应用中撤销授权。</small></section>
+<section><h2>同步状态</h2><output id="status" role="status"></output><small id="cool"></small><button id="scan">立即扫描</button><output id="error" role="alert"></output></section>
+<script src="settings.js"></script></html>

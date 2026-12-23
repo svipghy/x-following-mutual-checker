@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "X互关蓝助手",
+  "short_name": "X互关蓝助手",
+  "version": "3.1.5",
+  "description": "快速扫描 X 关注关系，找出未回关与互关变化，并支持分批管理。所有记录只存本机。",
+  "permissions": ["storage","tabs"],
+  "host_permissions": ["https://x.com/*","https://twitter.com/*"],
+  "icons": {"16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png","128":"icons/icon128.png"},
+  "action": {"default_title":"X互关蓝助手 · 点击切换开关","default_icon":{"16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png","128":"icons/icon128.png"}},
+  "background":{"service_worker":"worker.js"},
+  "content_scripts": [
+    {"matches":["https://x.com/*","https://twitter.com/*"],"js":["bridge.js"],"run_at":"document_start","world":"MAIN"},
+    {"matches":["https://x.com/*","https://twitter.com/*"],"js":["fallback.js","relations.js","scanner.js","panel.js"],"run_at":"document_idle"}
+  ],
+  "browser_specific_settings":{"gecko":{"id":"x-following-mutual-checker@local","strict_min_version":"121.0"}}
+}
