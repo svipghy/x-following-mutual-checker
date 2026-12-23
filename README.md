@@ -5,7 +5,7 @@
 ## 3.0 重构了什么
 
 - **一次扫描完成比对**：不再要求先读关注、再读粉丝。X 的 Following 数据自带 `followed_by` 关系，一次扫描即可判断互关与未回关。
-- **快速模式**：参考 [lonly2010/x-mutual-checker](https://github.com/lonly2010/x-mutual-checker)，在页面主环境复用 X Web 的 GraphQL Following 请求，自动发现当前 `queryId`，每页读取 100 个账号。
+- **快速模式**：在页面主环境复用 X Web 的 GraphQL Following 请求，自动发现当前 `queryId`，每页读取 100 个账号。
 - **滚动备用模式**：快速模式因 X 改版失效时，仍可在“我的关注”页通过虚拟列表自动滚动收集。
 - **可靠历史**：首次完整扫描建立互关基线；后续完整扫描把“曾经互关、当前不再关注我”写入互关变化；重新关注后自动移出变化列表。
 - **本地存储**：名单、历史、忽略项、主题和浮标位置按 X 用户名保存在 `chrome.storage.local`。
@@ -43,16 +43,3 @@
 | `worker.js` | MV3 service worker 入口 |
 
 页面主环境与扩展隔离环境通过带固定 source 标记和 request ID 的 `window.postMessage` 通信。网络请求只发往当前 X origin；扩展没有自己的服务器。
-
-## 数据兼容
-
-3.0 继续使用 `circle2:<用户名>`，2.x 本地名单、忽略项和历史可以直接读取。第一次 3.0 快速扫描会用新快照校正关系数据。
-
-## 测试
-
-```bash
-node --test tools/regression.cjs
-swift tools/layout.swift
-```
-
-当前离线回归覆盖：快照历史、部分名单保护、关系矛盾、账号切换、四页导航、读写冲突、工具栏开关、DOM 备用扫描、MAIN-world 入口与三种视口布局。
