@@ -46,7 +46,7 @@
       for(const cell of document.querySelectorAll('[data-testid="primaryColumn"] [data-testid="UserCell"]')){
         if(cell.closest('aside,[data-testid="sidebarColumn"]'))continue;
         const u=globalThis.XRelations.readCell(cell,'pool');
-        if(u&&u.id!==opts.self&&!u.following)seen.set(u.id,u);
+        if(u&&u.id!==opts.self&&!u.following&&(!opts.blueOnly||u.blue))seen.set(u.id,u);
         if(seen.size>=target)break;
       }
       opts.onProgress?.({count:Math.min(seen.size,target),total:target,mode:'people'});

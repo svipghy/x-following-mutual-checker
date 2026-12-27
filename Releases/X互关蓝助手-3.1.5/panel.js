@@ -29,7 +29,7 @@
     button:hover,a:hover{color:var(--blue);background:var(--accent)}:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
     button:disabled{opacity:.45;cursor:default}.primary,.fab,.primary:hover,.fab:hover{color:white;background:#1765db}
     .fab,.panel{position:fixed;pointer-events:auto;right:16px;box-shadow:0 10px 38px #04153133,0 2px 6px #04153118}
-    .fab{bottom:clamp(8px,94px,100vh - 54px);width:46px;height:46px;border-radius:16px;font:600 26px/1 system-ui;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#168af2,#334dd3);touch-action:none;user-select:none;cursor:grab}
+    .fab{top:50%;right:16px;bottom:auto;transform:translateY(-50%);width:46px;height:46px;border-radius:16px;font:600 26px/1 system-ui;display:grid;place-items:center;padding:0;background:linear-gradient(135deg,#168af2,#334dd3);touch-action:none;user-select:none;cursor:grab}
     .fab.placed{right:auto;bottom:auto}
     .fab:active{cursor:grabbing}
     .panel{bottom:16px;width:min(510px,calc(100vw - 32px));height:min(690px,calc(100vh - 32px));height:min(690px,calc(100dvh - 32px));border:1px solid var(--line);border-radius:21px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
@@ -115,7 +115,7 @@
   panel.append(bar,nav,main,foot); wrap.append(fab,panel); root.append(style,wrap);
   panel.onkeydown = e => { e.stopPropagation(); if(e.key === 'Escape') show(false); };
   nav.setAttribute('aria-label','互关管理');
-  const pages = ['查互关','找新朋友'];
+  const pages = ['查互关','找蓝朋友'];
   const statusText = {'互关':'已互关','未回关':'对方没回关','待回关':'我没回关','待核实':'待核实','异常':'账号异常','候选':'可关注','忽略':'已忽略'};
   const filterHelp = {'互关':'你们已经互相关注。','未回关':'你关注了对方，但对方不在这次的粉丝名单里。','待回关':'对方关注了你，你还没有关注对方。','待核实':'名单不完整、已过期或信息不一致，请重新读取两份名单。','异常':'X 提示这些账号目前不可用。'};
   let guideOpen=false, progressLabel;
@@ -132,7 +132,10 @@
     return decodeURIComponent(raw||'').match(/u=(\d+)/)?.[1]||'';
   }
   function mergeSources(){ state=manual; }
-  let active = 0, filter = '全部', query = '', blue = false, limit = 60, current = [], dark = false;
+  let active = 0, filter = '全部', query = '', blue = true, limit = 60, current = [], dark = false;
+  const HOT_KEYWORDS = ['互关','浇朋友','蓝V互关','真诚交友','新人互关','互关交友','回关','互粉','蓝V互粉','真诚互关','follow','蓝v','followers','FollowForFollow','MutualFollow','蓝V认证','蓝V互助','推特交友','推特互关','推特新人','交友扩列','全球交友','FollowBack','FollowMe','BlueCheck','VerifiedAccounts','NewToX','XCommunity','MakeFriends','AestheticMedicine','BlueTick','Verified','VerifiedFollowBack','BlueCheckFollowBack','F4F','#Follow4Follow','likeforlike'];
+  const pickKeyword = () => HOT_KEYWORDS[Math.floor(Math.random()*HOT_KEYWORDS.length)];
+  const cleanKeyword = q => String(q||'').replace(/\s*filter:blue_verified\s*/gi,' ').replace(/\s+/g,' ').trim();
   let owner, enabled = false, state = model.empty(), capture, busy = false, epoch = 0, ready = false;
   let keywordDraft, composing = false, pendingRender = false;
   panel.oncompositionstart = () => { composing = true; };
@@ -155,7 +158,7 @@
     try { params = new URLSearchParams(location.search); } catch { return; }
     if (params.get('xfmc') !== 'open' || openedSearchUrl === location.href) return;
     openedSearchUrl = location.href;
-    active = 1; reset(); blue = false; show(true);
+    active = 1; reset(); blue = true; show(true);
     try {
       params.delete('xfmc');
       const clean = location.pathname + (params.toString() ? '?' + params : '') + location.hash;
@@ -163,7 +166,7 @@
     } catch {}
   }
   function reset() { filter = '全部'; query = ''; limit = 60; main.scrollTop = 0; sel.clear(); }
-  function go(i) { active = i; reset(); blue=false; if(!capture)notice(''); render(); }
+  function go(i) { active = i; reset(); blue = i === 1; if(!capture)notice(''); render(); }
   pages.forEach((p,i) => nav.append(button(p,() => go(i))));
   function mount() {
     if(!enabled){ drag = null; host.remove(); return; }
@@ -190,7 +193,7 @@
     const version = ++epoch;
     if(owner){panel.hidden=true;fab.hidden=false;}
     drag = null; ready = false; capture = null;
-    owner = id; state = model.empty(); active = context()==='pool'?1:0; guideOpen=false;keywordDraft=undefined;blue=false;composing=false;pendingRender=false;current=[];reset();notice('');
+    owner = id; state = model.empty(); active = context()==='pool'?1:0; guideOpen=false;keywordDraft=undefined;blue=active===1;composing=false;pendingRender=false;current=[];reset();notice('');
     mount();
     
     if(!id) return;
@@ -335,11 +338,12 @@
     }
     function choose(k){ filter = filter===k?'全部':k; limit=60; render(); }
     if(active===1){
-      const form = el('form',null,'group'), kw=el('input');kw.type='search';kw.placeholder='例如：摄影、独立开发';kw.value=keywordDraft??(context()==='pool'?new URLSearchParams(location.search).get('q'):null)??state.keyword??'';kw.required=true;kw.maxLength=100;kw.setAttribute('aria-label','在 X 搜索感兴趣的用户');
+      const form = el('form',null,'group'), kw=el('input');kw.type='search';kw.placeholder='例如：互关、蓝V互关';kw.value=cleanKeyword(keywordDraft??(context()==='pool'?new URLSearchParams(location.search).get('q'):null)??state.keyword??pickKeyword());kw.required=true;kw.maxLength=100;kw.setAttribute('aria-label','在 X 搜索感兴趣的用户');
       kw.setAttribute('data-field','keyword');kw.oninput=()=>{keywordDraft=kw.value;};
-      const submit=el('button','去 X 搜索 ↗',context()==='pool'?'':'primary');submit.type='submit';form.append(kw,submit);
-       form.onsubmit=e=>{ e.preventDefault(); const q=kw.value.trim().slice(0,100); if(q){change(s=>s.keyword=q); window.open('https://x.com/search?f=user&xfmc=open&q='+encodeURIComponent(q),'_blank','noopener,noreferrer');} };
-      main.append(el('div','按兴趣找人','heading'),form,el('div','候选账号','heading'),el('div','打开搜索页后设置扫描人数，自动滚动收集；勾选后可一键批量关注。','caption'));
+      const shuffle=button('换一个',()=>{keywordDraft=pickKeyword();render();});
+      const submit=el('button','去 X 搜索 ↗',context()==='pool'?'':'primary');submit.type='submit';form.append(kw,shuffle,submit);
+       form.onsubmit=e=>{ e.preventDefault(); const q=cleanKeyword(kw.value).slice(0,100); kw.value=q; if(q){keywordDraft=q;change(s=>s.keyword=q); window.open('https://x.com/search?f=user&xfmc=open&q='+encodeURIComponent(q),'_blank','noopener,noreferrer');} };
+      main.append(el('div','按兴趣找人','heading'),form,el('div','候选账号','heading'),el('div','搜索框已填入热门互关词，打开后只扫蓝 V；勾选后可一键批量关注。','caption'));
     }
     const search=el('div',null,'group filterbar'), input=el('input'), label=el('label','只看蓝 V'), check=el('input');
     input.type='search';input.placeholder=active===1?'在候选名单中查找':'查找昵称或 @用户名';input.setAttribute('aria-label',input.placeholder);input.value=query;check.type='checkbox';check.checked=blue;label.prepend(check);search.append(input,label);
@@ -377,7 +381,7 @@
       if(!current.length){
         const filtered=query||blue||filter!=='全部';
         const empty=el('div',filtered?'没有符合条件的账号':['暂无可显示的账号','在 X 用户搜索结果页打开 ⇄，设置人数后点“自动扫描”。'][active],'empty');
-        if(filtered)empty.append(button('清除筛选',()=>{blue=false;reset();render();},'clear'));
+        if(filtered)empty.append(button('清除筛选',()=>{blue=active===1;reset();render();},'clear'));
         results.append(empty);
       }
       for(const u of current.slice(0,limit)){
@@ -461,7 +465,7 @@
   async function scanNewPeople(){
     if(scanBusy||batchBusy||busy||!ready||context()!=='pool')return;
     scanBusy=true;scanStop=false;render();notice(`自动扫描：0 / ${peopleLimit}`);
-    const result=await XScanner.scanPeople({limit:peopleLimit,self:owner,stopped:()=>scanStop||!enabled,onProgress:p=>notice(`自动扫描：${p.count} / ${p.total}`)});
+    const result=await XScanner.scanPeople({limit:peopleLimit,self:owner,blueOnly:true,stopped:()=>scanStop||!enabled,onProgress:p=>notice(`自动扫描蓝 V：${p.count} / ${p.total}`)});
     scanBusy=false;
     if(result.users.length){
       await change(s=>model.commit(s,'pool',[...s.pool,...result.users],false,Date.now()));
@@ -566,7 +570,7 @@
       if(resumeSide&&context()===resumeSide){const s=resumeSide;resumeSide=null;scanSide(s).then(()=>render());}
       if(capture)sample();
       const minute=Math.floor(Date.now()/60000);
-      if(url!==location.href && context()==='pool') {active=1;keywordDraft=undefined;blue=false;reset();}
+      if(url!==location.href && context()==='pool') {active=1;keywordDraft=undefined;blue=true;reset();}
       if(url!==location.href || (minute!==previousMinute && !root.activeElement?.matches('input'))){url=location.href;previousMinute=minute;render();}
     }
     const timer=setInterval(tick,500);await identify();
